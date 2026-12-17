@@ -34,12 +34,18 @@
     h1, h2, .font-display { font-family: 'Fredoka', sans-serif; }
     .container { max-width: 780px; margin: 0 auto; padding: 16px 14px; }
 
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .card {
       background: var(--surface);
       border-radius: 24px;
       padding: 20px 18px;
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
+      animation: fadeSlideUp 0.5s ease both;
     }
 
     .top-bar {
@@ -63,9 +69,10 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: transform 0.12s ease;
+      transition: transform 0.14s ease;
     }
 
+    .btn:hover { transform: translateY(-2px); }
     .btn:active { transform: scale(0.95); }
     .btn-primary { background: var(--ink); color: var(--yellow-soft); }
     .btn-secondary { background: var(--surface); color: var(--ink); border: 2px solid var(--yellow-deep); }
@@ -88,6 +95,13 @@
       border: 2px solid var(--yellow-mid);
       padding: 5px 12px;
       border-radius: 999px;
+      transition: transform 0.15s ease;
+    }
+
+    .pill.boss-alert {
+      background: #FEE2E2;
+      border-color: #EF4444;
+      color: #991B1B;
     }
 
     .canvas-wrap {
@@ -124,7 +138,7 @@
 
     .overlay.hidden { display: none; }
     .overlay h2 { font-size: 1.9rem; color: var(--yellow-soft); margin-bottom: 6px; }
-    .overlay p { font-weight: 600; margin-bottom: 16px; max-width: 320px; color: #F5F0D6; }
+    .overlay p { font-weight: 600; margin-bottom: 16px; max-width: 340px; color: #F5F0D6; }
 
     .controls {
       display: flex;
@@ -146,9 +160,10 @@
       background: #FFFBEB;
       color: var(--ink);
       touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .ctrl-btn:active { background: var(--yellow-soft); }
+    .ctrl-btn:active { background: var(--yellow-soft); transform: scale(0.96); }
 
     .reward {
       display: none;
@@ -170,15 +185,26 @@
       color: var(--ink-muted);
       margin-top: 10px;
     }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 200;
+    }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <div class="container">
     <div class="card">
       <div class="top-bar">
         <div>
           <h1>Cat Starfighter</h1>
-          <p style="font-weight:600; color:#6B655D; font-size:0.9rem;">Blast the alien invaders and defend December 18!</p>
+          <p style="font-weight:600; color:#6B655D; font-size:0.9rem;">Blast alien invaders and defeat the Lv. 5 Evil Cat Boss!</p>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-secondary" id="soundBtn" onclick="toggleSound()">SFX: ON</button>
@@ -192,7 +218,7 @@
         <div class="hud-group">
           <div class="pill">Score: <span id="scoreVal">0</span></div>
           <div class="pill">Best: <span id="bestVal">0</span></div>
-          <div class="pill">Wave: <span id="waveVal">1</span></div>
+          <div class="pill" id="wavePill">Lv / Wave: <span id="waveVal">1</span></div>
           <div class="pill" id="livesVal">♥♥♥</div>
         </div>
         <button class="btn btn-primary" id="startBtn" onclick="startGame()">Start</button>
@@ -202,7 +228,7 @@
         <canvas id="game" width="480" height="580"></canvas>
         <div class="overlay" id="overlay">
           <h2 id="ovTitle">Cat Starfighter</h2>
-          <p id="ovSub">Drag on the screen or use Arrow Keys / A &amp; D to dodge alien lasers. Your ship fires automatically!</p>
+          <p id="ovSub">Drag on the screen or use Arrow Keys / A &amp; D to dodge lasers. Reach Lv. 5 to face the Big Evil Cat Boss!</p>
           <button class="btn btn-primary" onclick="startGame()" style="font-size:1.05rem; padding:11px 26px;">Launch Ship</button>
         </div>
       </div>
@@ -220,6 +246,65 @@
   </div>
 
   <script>
+    const cCanvas = document.getElementById("confettiCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 120) {
+      const colors = ["#FFE66D", "#F59E0B", "#FF6B8B", "#38BDF8", "#A78BFA", "#34D399"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * cCanvas.width,
+          y: -15 - Math.random() * 120,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4.4,
+          vy: 2.4 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 160 + Math.random() * 50
+        });
+      }
+      if (!confettiAnimId) renderConfetti();
+    }
+
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.rot += p.vRot;
+        p.life--;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.globalAlpha = Math.min(1, p.life / 40);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+
+        return p.life > 0 && p.y < cCanvas.height + 30;
+      });
+
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(renderConfetti);
+      } else {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        confettiAnimId = null;
+      }
+    }
+
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
     const overlay = document.getElementById("overlay");
@@ -228,6 +313,7 @@
     const scoreVal = document.getElementById("scoreVal");
     const bestVal = document.getElementById("bestVal");
     const waveVal = document.getElementById("waveVal");
+    const wavePill = document.getElementById("wavePill");
     const livesVal = document.getElementById("livesVal");
     const startBtn = document.getElementById("startBtn");
     const soundBtn = document.getElementById("soundBtn");
@@ -274,12 +360,13 @@
       score: 0,
       wave: 1,
       lives: 3,
-      player: { x: W / 2, y: H - 52, w: 42, h: 32, speed: 5.4 },
+      player: { x: W / 2, y: H - 52, w: 42, h: 32, speed: 5.6 },
       bullets: [],
       enemyBullets: [],
       aliens: [],
       particles: [],
       ufo: null,
+      boss: null,
       alienDir: 1,
       alienSpeed: 1.0,
       fireCooldown: 0,
@@ -318,7 +405,32 @@
     canvas.addEventListener("pointermove", (e) => { if (dragging && state.running) moveToPointer(e); });
     window.addEventListener("pointerup", () => { dragging = false; });
 
+    function spawnBoss() {
+      state.aliens = [];
+      state.boss = {
+        x: W / 2,
+        y: 112,
+        w: 116,
+        h: 82,
+        vx: 2.2,
+        hp: 26,
+        maxHp: 26,
+        shootTimer: 45,
+        hitFlash: 0
+      };
+      wavePill.classList.add("boss-alert");
+      beep(190, 0.28, "sawtooth", 0.06);
+    }
+
     function spawnWave() {
+      state.boss = null;
+      wavePill.classList.remove("boss-alert");
+
+      if (state.wave === 5) {
+        spawnBoss();
+        return;
+      }
+
       state.aliens = [];
       const rows = Math.min(4, 2 + Math.floor((state.wave + 1) / 2));
       const cols = 7;
@@ -340,13 +452,13 @@
         }
       }
       state.alienDir = 1;
-      state.alienSpeed = 0.95 + state.wave * 0.25;
+      state.alienSpeed = 0.95 + state.wave * 0.22;
       state.enemyBullets = [];
     }
 
     function updateHUD() {
       scoreVal.textContent = state.score;
-      waveVal.textContent = state.wave;
+      waveVal.textContent = state.wave === 5 ? "5 (BOSS)" : state.wave;
       livesVal.textContent = "♥".repeat(Math.max(0, state.lives)) || "—";
       if (state.score > bestScore) {
         bestScore = state.score;
@@ -356,15 +468,15 @@
       if (state.score >= 500) rewardBox.classList.add("show");
     }
 
-    function explode(x, y, color) {
-      for (let i = 0; i < 10; i++) {
+    function explode(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = Math.random() * 2.8 + 0.8;
+        const spd = Math.random() * 3.4 + 0.9;
         state.particles.push({
           x, y,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          life: 24,
+          life: 26,
           color
         });
       }
@@ -380,6 +492,7 @@
       state.enemyBullets = [];
       state.particles = [];
       state.ufo = null;
+      state.boss = null;
       state.invuln = 0;
       spawnWave();
       updateHUD();
@@ -387,15 +500,21 @@
       startBtn.textContent = "Restart";
     }
 
-    function endGame() {
+    function endGame(victory = false) {
       state.running = false;
-      ovTitle.textContent = `Game Over • ${state.score} pts`;
-      ovSub.textContent = state.score >= 500
-        ? "Space Ace! You unlocked the bonus December 18 treat!"
-        : `Made it to Wave ${state.wave}. Ready for another run?`;
+      if (victory) {
+        launchConfetti(160);
+        ovTitle.textContent = `Boss Defeated! • ${state.score} pts`;
+        ovSub.textContent = "You took down the Big Evil Cat Boss on Lv. 5! Happy Birthday!";
+      } else {
+        ovTitle.textContent = `Game Over • ${state.score} pts`;
+        ovSub.textContent = state.score >= 500
+          ? "Space Ace! You unlocked the bonus December 18 treat!"
+          : `Reached Lv. ${state.wave}. Ready for another run?`;
+      }
       overlay.classList.remove("hidden");
       startBtn.textContent = "Play Again";
-      beep(140, 0.25, "sawtooth", 0.06);
+      beep(victory ? 760 : 140, 0.25, victory ? "triangle" : "sawtooth", 0.06);
     }
 
     function drawCatShip(p) {
@@ -465,6 +584,99 @@
       ctx.restore();
     }
 
+    function drawEvilCatBoss(b, tick) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      const bob = Math.sin(tick * 0.08) * 3;
+      ctx.translate(0, bob);
+
+      // Pointy devil/evil cat ears
+      ctx.fillStyle = b.hitFlash > 0 ? "#FFFFFF" : "#3B0764";
+      ctx.strokeStyle = "#EF4444";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-46, -20);
+      ctx.lineTo(-62, -62);
+      ctx.lineTo(-14, -36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(46, -20);
+      ctx.lineTo(62, -62);
+      ctx.lineTo(14, -36);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Big evil cat head
+      ctx.fillStyle = b.hitFlash > 0 ? "#FFFFFF" : "#2E1065";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 56, 42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing angry eyes + slanted brows
+      ctx.fillStyle = "#EF4444";
+      ctx.beginPath();
+      ctx.ellipse(-20, -4, 11, 8, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(20, -4, 11, 8, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#1D1B18";
+      ctx.fillRect(-22, -7, 4, 8);
+      ctx.fillRect(18, -7, 4, 8);
+
+      // Angry eyebrows
+      ctx.strokeStyle = "#FFEDD5";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-34, -16);
+      ctx.lineTo(-9, -9);
+      ctx.moveTo(34, -16);
+      ctx.lineTo(9, -9);
+      ctx.stroke();
+
+      // Evil grin + fangs
+      ctx.strokeStyle = "#F43F5E";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 10, 20, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(-12, 18); ctx.lineTo(-8, 26); ctx.lineTo(-4, 19);
+      ctx.moveTo(12, 18); ctx.lineTo(8, 26); ctx.lineTo(4, 19);
+      ctx.fill();
+
+      // Whiskers
+      ctx.strokeStyle = "#C084FC";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-48, 4); ctx.lineTo(-72, -2);
+      ctx.moveTo(-48, 12); ctx.lineTo(-72, 16);
+      ctx.moveTo(48, 4); ctx.lineTo(72, -2);
+      ctx.moveTo(48, 12); ctx.lineTo(72, 16);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Boss HP bar at top of canvas
+      const barW = 240;
+      const barH = 12;
+      const bx = (W - barW) / 2;
+      const by = 14;
+      ctx.fillStyle = "rgba(0,0,0,0.65)";
+      ctx.fillRect(bx - 2, by - 2, barW + 4, barH + 4);
+      ctx.fillStyle = "#EF4444";
+      ctx.fillRect(bx, by, barW * Math.max(0, b.hp / b.maxHp), barH);
+      ctx.strokeStyle = "#FFE66D";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, barW, barH);
+    }
+
     let tick = 0;
 
     function loop() {
@@ -491,8 +703,8 @@
 
         state.fireCooldown--;
         if (state.fireCooldown <= 0) {
-          state.bullets.push({ x: state.player.x, y: state.player.y - 20, vy: -8.5 });
-          state.fireCooldown = 14;
+          state.bullets.push({ x: state.player.x, y: state.player.y - 20, vy: -8.8 });
+          state.fireCooldown = 13;
           beep(640, 0.04, "sine", 0.02);
         }
 
@@ -501,30 +713,48 @@
           return b.y > -12;
         });
 
-        let hitEdge = false;
-        for (const a of state.aliens) {
-          a.x += state.alienDir * state.alienSpeed;
-          if (a.x > W - 26 || a.x < 26) hitEdge = true;
-        }
-        if (hitEdge) {
-          state.alienDir *= -1;
+        // Boss movement & attack on Lv. 5
+        if (state.boss) {
+          const b = state.boss;
+          if (b.hitFlash > 0) b.hitFlash--;
+          b.x += b.vx;
+          if (b.x > W - 72 || b.x < 72) b.vx *= -1;
+
+          b.shootTimer--;
+          if (b.shootTimer <= 0) {
+            state.enemyBullets.push({ x: b.x - 24, y: b.y + 34, vx: -1.1, vy: 4.3 });
+            state.enemyBullets.push({ x: b.x, y: b.y + 38, vx: 0, vy: 4.8 });
+            state.enemyBullets.push({ x: b.x + 24, y: b.y + 34, vx: 1.1, vy: 4.3 });
+            b.shootTimer = 58;
+            beep(240, 0.08, "sawtooth", 0.03);
+          }
+        } else {
+          // Regular wave movement
+          let hitEdge = false;
           for (const a of state.aliens) {
-            a.y += 18;
-            if (a.y > state.player.y - 24) {
-              endGame();
-              break;
+            a.x += state.alienDir * state.alienSpeed;
+            if (a.x > W - 26 || a.x < 26) hitEdge = true;
+          }
+          if (hitEdge) {
+            state.alienDir *= -1;
+            for (const a of state.aliens) {
+              a.y += 18;
+              if (a.y > state.player.y - 24) {
+                endGame(false);
+                break;
+              }
             }
+          }
+
+          state.enemyFireTimer--;
+          if (state.enemyFireTimer <= 0 && state.aliens.length > 0) {
+            const shooter = state.aliens[Math.floor(Math.random() * state.aliens.length)];
+            state.enemyBullets.push({ x: shooter.x, y: shooter.y + 12, vx: 0, vy: 3.6 + Math.min(2.5, state.wave * 0.3) });
+            state.enemyFireTimer = Math.max(20, 62 - state.wave * 5);
           }
         }
 
-        state.enemyFireTimer--;
-        if (state.enemyFireTimer <= 0 && state.aliens.length > 0) {
-          const shooter = state.aliens[Math.floor(Math.random() * state.aliens.length)];
-          state.enemyBullets.push({ x: shooter.x, y: shooter.y + 12, vy: 3.6 + Math.min(2.5, state.wave * 0.3) });
-          state.enemyFireTimer = Math.max(20, 62 - state.wave * 5);
-        }
-
-        if (!state.ufo && Math.random() < 0.002) {
+        if (!state.ufo && !state.boss && Math.random() < 0.002) {
           state.ufo = { x: -30, y: 36, vx: 2.3 };
         }
         if (state.ufo) {
@@ -532,11 +762,30 @@
           if (state.ufo.x > W + 40) state.ufo = null;
         }
 
+        // Player bullet collisions
         for (let bi = state.bullets.length - 1; bi >= 0; bi--) {
-          const b = state.bullets[bi];
+          const pb = state.bullets[bi];
           let hit = false;
 
-          if (state.ufo && Math.abs(b.x - state.ufo.x) < 22 && Math.abs(b.y - state.ufo.y) < 14) {
+          if (state.boss) {
+            const boss = state.boss;
+            if (Math.abs(pb.x - boss.x) < 56 && Math.abs(pb.y - boss.y) < 42) {
+              boss.hp--;
+              boss.hitFlash = 4;
+              hit = true;
+              explode(pb.x, pb.y, "#F43F5E", 5);
+              beep(460, 0.05, "square", 0.03);
+              if (boss.hp <= 0) {
+                explode(boss.x, boss.y, "#FFE66D", 32);
+                state.score += 500;
+                state.boss = null;
+                updateHUD();
+                endGame(true);
+              }
+            }
+          }
+
+          if (!hit && state.ufo && Math.abs(pb.x - state.ufo.x) < 22 && Math.abs(pb.y - state.ufo.y) < 14) {
             explode(state.ufo.x, state.ufo.y, "#FFE66D");
             state.score += 100;
             state.ufo = null;
@@ -548,7 +797,7 @@
           if (!hit) {
             for (let ai = state.aliens.length - 1; ai >= 0; ai--) {
               const a = state.aliens[ai];
-              if (Math.abs(b.x - a.x) < 18 && Math.abs(b.y - a.y) < 15) {
+              if (Math.abs(pb.x - a.x) < 18 && Math.abs(pb.y - a.y) < 15) {
                 explode(a.x, a.y, "#FFE66D");
                 state.score += a.pts;
                 state.aliens.splice(ai, 1);
@@ -563,21 +812,24 @@
           if (hit) state.bullets.splice(bi, 1);
         }
 
+        // Enemy bullets vs player
         state.enemyBullets = state.enemyBullets.filter((eb) => {
+          eb.x += eb.vx || 0;
           eb.y += eb.vy;
           if (state.invuln === 0 && Math.abs(eb.x - state.player.x) < 18 && Math.abs(eb.y - state.player.y) < 14) {
-            explode(state.player.x, state.player.y, "#EF4444");
+            explode(state.player.x, state.player.y, "#EF4444", 14);
             state.lives--;
             state.invuln = 75;
             beep(160, 0.18, "sawtooth", 0.05);
             updateHUD();
-            if (state.lives <= 0) endGame();
+            if (state.lives <= 0) endGame(false);
             return false;
           }
-          return eb.y < H + 12;
+          return eb.y < H + 12 && eb.x > -20 && eb.x < W + 20;
         });
 
-        if (state.aliens.length === 0 && state.running) {
+        // Advance wave when fleet cleared
+        if (!state.boss && state.aliens.length === 0 && state.running) {
           state.wave++;
           updateHUD();
           spawnWave();
@@ -599,6 +851,10 @@
         ctx.restore();
       }
 
+      if (state.boss) {
+        drawEvilCatBoss(state.boss, tick);
+      }
+
       for (const a of state.aliens) drawAlien(a, tick);
 
       ctx.fillStyle = "#FFE66D";
@@ -609,7 +865,7 @@
       ctx.fillStyle = "#FB7185";
       for (const eb of state.enemyBullets) {
         ctx.beginPath();
-        ctx.arc(eb.x, eb.y, 4.5, 0, Math.PI * 2);
+        ctx.arc(eb.x, eb.y, 4.8, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -619,10 +875,10 @@
         p.x += p.vx;
         p.y += p.vy;
         p.life--;
-        ctx.globalAlpha = p.life / 24;
+        ctx.globalAlpha = p.life / 26;
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
         ctx.fill();
         return p.life > 0;
       });

@@ -39,6 +39,16 @@
 
     .container { width: 100%; max-width: 680px; }
 
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
     .card {
       background: var(--surface);
       border-radius: 26px;
@@ -46,6 +56,7 @@
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
       text-align: center;
+      animation: fadeSlideUp 0.5s ease both;
     }
 
     .badge {
@@ -83,6 +94,7 @@
       font-size: 1.9rem;
       font-weight: 700;
       box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+      animation: floatBob 3.2s ease-in-out infinite;
     }
 
     .wave {
@@ -144,13 +156,25 @@
       transition: transform 0.15s ease;
     }
 
+    .btn:hover, button:hover { transform: translateY(-2px); }
     button:active, .btn:active { transform: scale(0.96); }
 
     .btn-primary { background: var(--ink); color: var(--yellow-soft); }
     .btn-secondary { background: var(--surface); color: var(--ink); border: 2px solid var(--yellow-deep); }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 200;
+    }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <div class="container">
     <div class="card">
       <div class="badge">DECEMBER 18 • VOICE NOTE</div>
@@ -169,10 +193,6 @@
         <p id="voiceStatus">Ready • Loads birthday-voice.mp3 automatically</p>
         <div class="btn-row">
           <button class="btn-primary" id="playBtn" onclick="toggleVoice()">Play Voice Note</button>
-          <label class="btn btn-secondary" style="margin:0;">
-            Choose Audio
-            <input type="file" id="voiceUpload" accept="audio/*" hidden />
-          </label>
         </div>
         <audio id="voiceAudio" src="birthday-voice.mp3" preload="metadata"></audio>
       </div>
@@ -186,6 +206,65 @@
   </div>
 
   <script>
+    const cCanvas = document.getElementById("confettiCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 100) {
+      const colors = ["#FFE66D", "#F59E0B", "#FF6B8B", "#38BDF8", "#A78BFA", "#34D399"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * cCanvas.width,
+          y: -15 - Math.random() * 120,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4.2,
+          vy: 2.3 + Math.random() * 4.0,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 150 + Math.random() * 50
+        });
+      }
+      if (!confettiAnimId) renderConfetti();
+    }
+
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.rot += p.vRot;
+        p.life--;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.globalAlpha = Math.min(1, p.life / 40);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+
+        return p.life > 0 && p.y < cCanvas.height + 30;
+      });
+
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(renderConfetti);
+      } else {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        confettiAnimId = null;
+      }
+    }
+
     const voiceAudio = document.getElementById("voiceAudio");
     const playBtn = document.getElementById("playBtn");
     const voiceStatus = document.getElementById("voiceStatus");
@@ -198,7 +277,7 @@
           voiceStatus.textContent = "Playing birthday message...";
           waveAnim.classList.add("playing");
         }).catch(() => {
-          voiceStatus.textContent = "Add birthday-voice.mp3 or use Choose Audio.";
+          voiceStatus.textContent = "Add birthday-voice.mp3 in this folder to play.";
         });
       } else {
         voiceAudio.pause();
@@ -212,17 +291,7 @@
       playBtn.textContent = "Play Voice Note";
       voiceStatus.textContent = "Finished playing • Happy Birthday!";
       waveAnim.classList.remove("playing");
-    });
-
-    document.getElementById("voiceUpload").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      voiceAudio.src = URL.createObjectURL(file);
-      voiceAudio.play().then(() => {
-        playBtn.textContent = "Pause Voice Note";
-        voiceStatus.textContent = "Playing • " + file.name;
-        waveAnim.classList.add("playing");
-      }).catch(() => {});
+      launchConfetti(110);
     });
   </script>
 </body>

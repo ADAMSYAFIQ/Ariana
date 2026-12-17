@@ -42,6 +42,29 @@
       padding: 20px 16px;
     }
 
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 10px 28px rgba(245, 158, 11, 0.14); }
+      50% { box-shadow: 0 14px 34px rgba(245, 158, 11, 0.28); }
+    }
+
+    .anim-enter {
+      animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-delay-1 { animation-delay: 0.08s; }
+    .anim-delay-2 { animation-delay: 0.16s; }
+    .anim-delay-3 { animation-delay: 0.24s; }
+
     /* Top Bar / Hero */
     .hero {
       text-align: center;
@@ -52,6 +75,7 @@
       box-shadow: var(--shadow);
       position: relative;
       margin-bottom: 24px;
+      animation: fadeSlideUp 0.5s ease both, pulseGlow 4s ease-in-out infinite;
     }
 
     .badge {
@@ -64,6 +88,7 @@
       border-radius: 999px;
       margin-bottom: 12px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      animation: floatBob 3s ease-in-out infinite;
     }
 
     .hero h1 {
@@ -97,12 +122,13 @@
       border: none;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.2s;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
 
+    button:hover, .btn:hover { transform: translateY(-2px); }
     button:active, .btn:active { transform: scale(0.96); }
 
     .btn-primary {
@@ -110,8 +136,6 @@
       color: var(--yellow-soft);
       box-shadow: 0 6px 14px rgba(45, 42, 38, 0.2);
     }
-
-    .btn-primary:hover { transform: translateY(-2px); }
 
     .btn-secondary {
       background: var(--surface);
@@ -127,6 +151,12 @@
       margin-bottom: 24px;
       border: 2px solid var(--border);
       box-shadow: var(--shadow);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 32px rgba(245, 158, 11, 0.2);
     }
 
     .section-header {
@@ -237,7 +267,10 @@
       position: relative;
       cursor: pointer;
       border: 2px solid var(--ink);
+      transition: transform 0.15s ease;
     }
+
+    .candle:hover { transform: translateY(-2px); }
 
     .flame {
       width: 16px;
@@ -270,6 +303,7 @@
       align-items: center;
       justify-content: center;
       box-shadow: 0 10px 0 #F4C430;
+      animation: floatBob 3.6s ease-in-out infinite;
     }
 
     .cake-body::before, .cake-body::after {
@@ -306,46 +340,13 @@
       font-weight: 600;
     }
 
-    /* Modal */
-    .modal-backdrop {
-      display: none;
+    #confettiCanvas {
       position: fixed;
       inset: 0;
-      background: rgba(45, 42, 38, 0.55);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      background: #FFFFFF;
-      border-radius: 22px;
-      padding: 24px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border: 3px solid var(--yellow-mid);
-    }
-
-    .modal label {
-      display: block;
-      font-family: 'Fredoka', sans-serif;
-      font-size: 0.9rem;
-      margin: 10px 0 4px;
-    }
-
-    .modal input, .modal textarea {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 2px solid var(--border);
-      font-family: 'Quicksand', sans-serif;
-      font-weight: 600;
-      font-size: 0.95rem;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 200;
     }
 
     footer {
@@ -358,6 +359,7 @@
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
 
   <div class="container">
     <!-- Hero -->
@@ -366,15 +368,15 @@
       <h1>Happy Birthday, <span id="displayName">Little Sis</span>!</h1>
       <p>Made with yellow vibes, cute cats, your favorite KATSEYE track, 5 Polaroid memories, a voice message, and a Cat Starfighter alien shooter.</p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="memories.html">5 Polaroid Photos</a>
+        <button class="btn-primary" onclick="launchConfetti(130)">Birthday Confetti Burst</button>
+        <a class="btn btn-secondary" href="memories.html">5 Polaroid Photos</a>
         <a class="btn btn-secondary" href="game.html">Cat Starfighter Game</a>
         <a class="btn btn-secondary" href="voice.html">Voice Message</a>
-        <button class="btn btn-secondary" onclick="openEditor()">Customize Note</button>
       </div>
     </header>
 
     <!-- Music Player -->
-    <section class="card" id="musicSection">
+    <section class="card anim-enter anim-delay-1" id="musicSection">
       <div class="section-header">
         <h2>Cat-Ear Vinyl Player</h2>
         <p>Press play to spin your favorite track: KATSEYE — "U Love Me"</p>
@@ -388,10 +390,6 @@
           <p id="trackStatus">KATSEYE • Loads song.mp3 automatically</p>
           <div class="btn-row">
             <button class="btn-primary" id="playBtn" onclick="toggleMusic()">Play Track</button>
-            <label class="btn btn-secondary" style="margin:0;">
-              Choose MP3
-              <input type="file" id="audioUpload" accept="audio/*" hidden />
-            </label>
           </div>
           <audio id="bgAudio" src="song.mp3" loop preload="metadata"></audio>
         </div>
@@ -399,7 +397,7 @@
     </section>
 
     <!-- Interactive Cake -->
-    <section class="card">
+    <section class="card anim-enter anim-delay-2">
       <div class="section-header">
         <h2>Make a Wish &amp; Blow Out the Candles</h2>
         <p id="cakeStatus">Tap each candle flame to blow it out!</p>
@@ -413,54 +411,87 @@
         <div class="cake-body">
           <div class="cake-face">^•ﻌ•^</div>
         </div>
-        <button class="btn-secondary" onclick="relightCandles()">Relight Candles</button>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="relightCandles()">Relight Candles</button>
+          <button class="btn-primary" onclick="launchConfetti(95)">Pop Confetti</button>
+        </div>
       </div>
     </section>
 
     <!-- Birthday Letter -->
-    <section class="card">
+    <section class="card anim-enter anim-delay-3">
       <div class="section-header">
         <h2>A Note For You</h2>
       </div>
-      <div class="letter-box" id="displayLetter"></div>
+      <div class="letter-box" id="displayLetter">Happy Birthday!
+
+Hope your December 18 is packed with good food, loud music, cute cats, and zero stress. Check out your 5 Polaroid photos, listen to your voice message, and try beating the high score in Cat Starfighter!
+
+Love,
+Your Brother</div>
     </section>
 
     <footer>Made with sunshine &amp; cats for December 18</footer>
   </div>
 
-  <!-- Customize Modal -->
-  <div class="modal-backdrop" id="editorModal">
-    <div class="modal">
-      <h2 class="font-display" style="margin-bottom:8px;">Customize Birthday Page</h2>
-      <p style="font-size:0.85rem; color:var(--ink-muted); margin-bottom:10px;">Changes save in this browser automatically.</p>
-      <label for="inputName">Sister's Name / Nickname</label>
-      <input id="inputName" type="text" />
-
-      <label for="inputLetter">Birthday Letter</label>
-      <textarea id="inputLetter" rows="6"></textarea>
-
-      <div class="btn-row" style="margin-top:16px;">
-        <button class="btn-primary" onclick="saveEditor()">Save Changes</button>
-        <button class="btn-secondary" onclick="closeEditor()">Cancel</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const defaults = {
-      name: "Little Sis",
-      letter: "Happy Birthday!\n\nHope your December 18 is packed with good food, loud music, cute cats, and zero stress. Check out your 5 Polaroid photos, listen to your voice message, and try beating the high score in Cat Starfighter!\n\nLove,\nYour Brother"
-    };
+    const cCanvas = document.getElementById("confettiCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
 
-    let state = JSON.parse(localStorage.getItem("sisHubState")) || defaults;
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
 
-    function saveState() {
-      localStorage.setItem("sisHubState", JSON.stringify(state));
+    function launchConfetti(count = 110) {
+      const colors = ["#FFE66D", "#F59E0B", "#FF6B8B", "#38BDF8", "#A78BFA", "#34D399"];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: Math.random() * cCanvas.width,
+          y: -15 - Math.random() * 140,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.4 + Math.random() * 4.2,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 160 + Math.random() * 60
+        });
+      }
+      if (!confettiAnimId) renderConfetti();
     }
 
-    function renderPage() {
-      document.getElementById("displayName").textContent = state.name;
-      document.getElementById("displayLetter").textContent = state.letter;
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confettiPieces = confettiPieces.filter((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.rot += p.vRot;
+        p.life--;
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.globalAlpha = Math.min(1, p.life / 40);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+
+        return p.life > 0 && p.y < cCanvas.height + 30;
+      });
+
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(renderConfetti);
+      } else {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        confettiAnimId = null;
+      }
     }
 
     const audio = document.getElementById("bgAudio");
@@ -475,7 +506,7 @@
           playBtn.textContent = "Pause Track";
           trackStatus.textContent = "Now Playing • U Love Me — KATSEYE";
         }).catch(() => {
-          trackStatus.textContent = "Add song.mp3 or use 'Choose MP3' to play audio.";
+          trackStatus.textContent = "Add song.mp3 in this folder to play audio.";
         });
       } else {
         audio.pause();
@@ -485,22 +516,14 @@
       }
     }
 
-    document.getElementById("audioUpload").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      audio.src = URL.createObjectURL(file);
-      audio.play().then(() => {
-        vinyl.classList.add("spinning");
-        playBtn.textContent = "Pause Track";
-        trackStatus.textContent = "Playing • " + file.name;
-      }).catch(() => {});
-    });
-
     function blowCandle(el) {
+      if (el.classList.contains("out")) return;
       el.classList.add("out");
+      launchConfetti(28);
       const remaining = document.querySelectorAll(".candle:not(.out)").length;
       if (remaining === 0) {
         document.getElementById("cakeStatus").textContent = "All candles blown out! Happy Birthday!";
+        launchConfetti(140);
       }
     }
 
@@ -508,26 +531,6 @@
       document.querySelectorAll(".candle").forEach(c => c.classList.remove("out"));
       document.getElementById("cakeStatus").textContent = "Tap each candle flame to blow it out!";
     }
-
-    function openEditor() {
-      document.getElementById("inputName").value = state.name;
-      document.getElementById("inputLetter").value = state.letter;
-      document.getElementById("editorModal").classList.add("open");
-    }
-
-    function closeEditor() {
-      document.getElementById("editorModal").classList.remove("open");
-    }
-
-    function saveEditor() {
-      state.name = document.getElementById("inputName").value.trim() || "Little Sis";
-      state.letter = document.getElementById("inputLetter").value.trim() || defaults.letter;
-      saveState();
-      renderPage();
-      closeEditor();
-    }
-
-    renderPage();
   </script>
 </body>
 </html>
