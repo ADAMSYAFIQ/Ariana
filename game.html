@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shooting Mini-Game • Dec 18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFDF0;
+      --surface: #FFFFFF;
+      --yellow-soft: #FFE66D;
+      --yellow-mid: #FFD166;
+      --yellow-deep: #F59E0B;
+      --ink: #2D2A26;
+      --border: #F3E4A6;
+      --shadow: 0 10px 28px rgba(245, 158, 11, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--yellow-soft) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      padding-bottom: 60px;
+    }
+
+    h1, h2, .font-display { font-family: 'Fredoka', sans-serif; }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+
+    .card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 24px 20px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--ink); color: var(--yellow-soft); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 2px solid var(--yellow-deep); }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .pill {
+      background: #FFFBEB;
+      border: 2px solid var(--yellow-mid);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    #arena {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: linear-gradient(180deg, #FFF9DB 0%, #FFE66D 100%);
+      border: 3px solid var(--yellow-deep);
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: manipulation;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    .target {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+      cursor: pointer;
+    }
+
+    .reward {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: #FFFBEB;
+      border: 2px dashed var(--yellow-deep);
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .reward.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="top-bar">
+        <div>
+          <h1>Yellow Cat Target Blaster</h1>
+          <p style="font-weight:600; color:#6B655D;">Tap or click the targets! Reach 150 points in 25s to unlock the bonus note.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn btn-secondary" href="index.html">Home</a>
+          <a class="btn btn-secondary" href="memories.html">5 Photos</a>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="pill">Score: <span id="scoreVal">0</span></div>
+        <div class="pill">Best: <span id="bestVal">0</span></div>
+        <div class="pill">Time: <span id="timeVal">25</span>s</div>
+        <button class="btn btn-primary" id="startBtn" onclick="startGame()">Start Game</button>
+      </div>
+
+      <div id="arena"></div>
+
+      <div class="reward" id="rewardBox">
+        150+ Points Unlocked! You earn an extra birthday treat on December 18!
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const arena = document.getElementById("arena");
+    const scoreVal = document.getElementById("scoreVal");
+    const bestVal = document.getElementById("bestVal");
+    const timeVal = document.getElementById("timeVal");
+    const startBtn = document.getElementById("startBtn");
+    const rewardBox = document.getElementById("rewardBox");
+
+    let bestScore = Number(localStorage.getItem("sisGameBest") || 0);
+    bestVal.textContent = bestScore;
+
+    let score = 0;
+    let timeLeft = 25;
+    let gameInterval = null;
+    let spawnInterval = null;
+    let running = false;
+
+    const targets = [
+      { sym: "★", pts: 25 },
+      { sym: "●", pts: 15 },
+      { sym: "♥", pts: 20 },
+      { sym: "♪", pts: 15 }
+    ];
+
+    function spawnOne() {
+      if (!running) return;
+      const item = targets[Math.floor(Math.random() * targets.length)];
+      const el = document.createElement("div");
+      el.className = "target";
+      el.textContent = item.sym;
+
+      const maxX = Math.max(10, arena.clientWidth - 62);
+      const maxY = Math.max(10, arena.clientHeight - 62);
+      el.style.left = Math.random() * maxX + "px";
+      el.style.top = Math.random() * maxY + "px";
+
+      el.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (!running) return;
+        score += item.pts;
+        scoreVal.textContent = score;
+        if (score > bestScore) {
+          bestScore = score;
+          bestVal.textContent = bestScore;
+          localStorage.setItem("sisGameBest", bestScore);
+        }
+        if (score >= 150) rewardBox.classList.add("show");
+        el.remove();
+      });
+
+      arena.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 1300);
+    }
+
+    function startGame() {
+      clearInterval(gameInterval);
+      clearInterval(spawnInterval);
+      arena.innerHTML = "";
+      score = 0;
+      timeLeft = 25;
+      running = true;
+      scoreVal.textContent = score;
+      timeVal.textContent = timeLeft;
+      startBtn.textContent = "Playing...";
+
+      spawnOne();
+      spawnInterval = setInterval(spawnOne, 600);
+      gameInterval = setInterval(() => {
+        timeLeft--;
+        timeVal.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          running = false;
+          clearInterval(gameInterval);
+          clearInterval(spawnInterval);
+          arena.innerHTML = "";
+          startBtn.textContent = "Play Again";
+        }
+      }, 1000);
+    }
+  </script>
+</body>
+</html>

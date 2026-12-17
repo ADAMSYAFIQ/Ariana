@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday! • Dec 18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFDF0;
+      --surface: #FFFFFF;
+      --yellow-soft: #FFE66D;
+      --yellow-mid: #FFD166;
+      --yellow-deep: #F59E0B;
+      --ink: #2D2A26;
+      --ink-muted: #6B655D;
+      --border: #F3E4A6;
+      --shadow: 0 10px 28px rgba(245, 158, 11, 0.14);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--yellow-soft) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 60px;
+    }
+
+    h1, h2, h3, .font-display { font-family: 'Fredoka', sans-serif; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    /* Top Bar / Hero */
+    .hero {
+      text-align: center;
+      padding: 36px 20px 28px;
+      background: linear-gradient(135deg, #FFF9C4 0%, #FFE66D 100%);
+      border-radius: 28px;
+      border: 3px solid #FFFFFF;
+      box-shadow: var(--shadow);
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--surface);
+      color: var(--yellow-deep);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      color: var(--ink);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: #4E4840;
+      max-width: 560px;
+      margin: 0 auto 18px;
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button, .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--yellow-soft);
+      box-shadow: 0 6px 14px rgba(45, 42, 38, 0.2);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--yellow-deep);
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      margin-bottom: 24px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      font-size: 1.65rem;
+      margin-bottom: 4px;
+    }
+
+    .section-header p {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Vinyl Player */
+    .player-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      background: #FFFBEB;
+      border-radius: 18px;
+      padding: 20px;
+      border: 2px dashed var(--yellow-mid);
+    }
+
+    .vinyl {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, var(--yellow-soft) 0%, var(--yellow-deep) 24%, #2D2A26 25%, #1E1C19 52%, #3B3732 54%, #1E1C19 72%, #2D2A26 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      flex-shrink: 0;
+    }
+
+    .vinyl::before, .vinyl::after {
+      content: "";
+      position: absolute;
+      top: -10px;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-bottom: 20px solid #2D2A26;
+      z-index: -1;
+    }
+    .vinyl::before { left: 16px; transform: rotate(-22deg); }
+    .vinyl::after { right: 16px; transform: rotate(22deg); }
+
+    .vinyl.spinning { animation: spin 4.5s linear infinite; }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-center {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .player-info {
+      text-align: center;
+      max-width: 340px;
+    }
+
+    .player-info h3 { font-size: 1.25rem; margin-bottom: 2px; }
+    .player-info p { color: var(--ink-muted); font-size: 0.9rem; margin-bottom: 12px; font-weight: 600; }
+
+    /* 5 Flipping Polaroid Cards */
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .polaroid-scene {
+      perspective: 900px;
+      height: 290px;
+      cursor: pointer;
+    }
+
+    .polaroid-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid-card.flipped { transform: rotateY(180deg); }
+
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .polaroid-front img {
+      width: 100%;
+      height: 205px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #FFF3B0;
+    }
+
+    .polaroid-caption {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      color: var(--ink);
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .polaroid-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #FFF9C4, #FFE66D);
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .polaroid-back .cat-stamp { font-size: 2rem; margin-bottom: 8px; }
+    .polaroid-back p { font-weight: 700; font-size: 0.98rem; color: var(--ink); }
+    .polaroid-hint { font-size: 0.78rem; color: var(--ink-muted); margin-top: 10px; }
+
+    /* Shooting Mini-Game */
+    .game-hud {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+    }
+
+    .hud-pill {
+      background: #FFFBEB;
+      border: 2px solid var(--yellow-mid);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    #arena {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(180deg, #FFF9DB 0%, #FFE66D 100%);
+      border: 3px solid var(--yellow-deep);
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: manipulation;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    .target {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .target:active { transform: scale(0.8); }
+
+    .secret-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: #FFFBEB;
+      border: 2px dashed var(--yellow-deep);
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .secret-box.show { display: block; }
+
+    /* Interactive Cake */
+    .cake-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 0;
+    }
+
+    .candles {
+      display: flex;
+      gap: 22px;
+      margin-bottom: -14px;
+      z-index: 2;
+    }
+
+    .candle {
+      width: 14px;
+      height: 46px;
+      background: repeating-linear-gradient(45deg, #FFFFFF, #FFFFFF 6px, var(--yellow-deep) 6px, var(--yellow-deep) 12px);
+      border-radius: 6px 6px 2px 2px;
+      position: relative;
+      cursor: pointer;
+      border: 2px solid var(--ink);
+    }
+
+    .flame {
+      width: 16px;
+      height: 22px;
+      background: radial-gradient(circle at 50% 70%, #FFF7AE 0%, #FFB703 55%, #FB8500 100%);
+      border-radius: 50% 50% 45% 45%;
+      position: absolute;
+      top: -24px;
+      left: -3px;
+      animation: flicker 0.5s infinite alternate;
+      box-shadow: 0 0 12px #FFB703;
+    }
+
+    .candle.out .flame { display: none; }
+
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-2deg); }
+      to { transform: scale(1.08) rotate(2deg); }
+    }
+
+    .cake-body {
+      width: 210px;
+      height: 92px;
+      background: var(--yellow-mid);
+      border: 3px solid var(--ink);
+      border-radius: 26px 26px 14px 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 0 #F4C430;
+    }
+
+    .cake-body::before, .cake-body::after {
+      content: "";
+      position: absolute;
+      top: -12px;
+      width: 28px;
+      height: 28px;
+      background: var(--yellow-mid);
+      border-top: 3px solid var(--ink);
+      border-left: 3px solid var(--ink);
+      transform: rotate(45deg);
+      border-radius: 6px;
+      z-index: 0;
+    }
+    .cake-body::before { left: 26px; }
+    .cake-body::after { right: 26px; }
+
+    .cake-face {
+      font-size: 1.5rem;
+      font-weight: 700;
+      z-index: 1;
+      margin-top: 12px;
+    }
+
+    /* Scratch Coupons */
+    .coupon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .coupon {
+      background: #FFFBEB;
+      border: 2px dashed var(--yellow-deep);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .coupon:hover { transform: translateY(-2px); }
+
+    .coupon.revealed {
+      background: linear-gradient(135deg, #FFF9C4, #FFE66D);
+      border-style: solid;
+    }
+
+    /* Letter */
+    .letter-box {
+      background: #FFFDF5;
+      border: 2px solid var(--yellow-mid);
+      border-radius: 18px;
+      padding: 22px;
+      white-space: pre-line;
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 42, 38, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 24px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 3px solid var(--yellow-mid);
+    }
+
+    .modal label {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.9rem;
+      margin: 10px 0 4px;
+    }
+
+    .modal input, .modal textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="badge">DECEMBER 18 • BIRTHDAY EDITION</div>
+      <h1>Happy Birthday, <span id="displayName">Little Sis</span>!</h1>
+      <p>Made with yellow vibes, cute cats, your favorite KATSEYE track, 5 memories, and a target-pop mini-game just for you.</p>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="document.getElementById('musicSection').scrollIntoView({behavior:'smooth'})">Play Song</button>
+        <button class="btn-secondary" onclick="document.getElementById('gameSection').scrollIntoView({behavior:'smooth'})">Play Shooter Game</button>
+        <button class="btn-secondary" onclick="openEditor()">Customize Page</button>
+      </div>
+    </header>
+
+    <!-- Music Player -->
+    <section class="card" id="musicSection">
+      <div class="section-header">
+        <h2>Cat-Ear Vinyl Player</h2>
+        <p>Press play to spin your favorite track: KATSEYE — "U Love Me"</p>
+      </div>
+      <div class="player-wrap">
+        <div class="vinyl" id="vinylDisc">
+          <div class="vinyl-center">♪</div>
+        </div>
+        <div class="player-info">
+          <h3>U Love Me</h3>
+          <p id="trackStatus">KATSEYE • Loads song.mp3 automatically</p>
+          <div class="btn-row">
+            <button class="btn-primary" id="playBtn" onclick="toggleMusic()">Play Track</button>
+            <label class="btn btn-secondary" style="margin:0;">
+              Choose MP3
+              <input type="file" id="audioUpload" accept="audio/*" hidden />
+            </label>
+          </div>
+          <audio id="bgAudio" src="song.mp3" loop preload="metadata"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Polaroid Photos -->
+    <section class="card" id="photoSection">
+      <div class="section-header">
+        <h2>5 Purr-fect Moments</h2>
+        <p>Tap any Polaroid card to flip it over and read the secret note!</p>
+      </div>
+      <div class="polaroid-grid" id="polaroidGrid"></div>
+    </section>
+
+    <!-- Shooting Mini-Game -->
+    <section class="card" id="gameSection">
+      <div class="section-header">
+        <h2>Yellow Cat Target Blaster</h2>
+        <p>Tap or click the bouncing targets! Hit 120 points in 25 seconds to unlock a secret birthday note.</p>
+      </div>
+      <div class="game-hud">
+        <div class="hud-pill">Score: <span id="scoreVal">0</span></div>
+        <div class="hud-pill">Time: <span id="timeVal">25</span>s</div>
+        <button class="btn-primary" id="startGameBtn" onclick="startGame()">Start Game</button>
+      </div>
+      <div id="arena"></div>
+      <div class="secret-box" id="secretBox">
+        Arcade Master Unlocked! You officially win bragging rights AND one extra treat of your choice on December 18.
+      </div>
+    </section>
+
+    <!-- Interactive Cake -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Make a Wish &amp; Blow Out the Candles</h2>
+        <p id="cakeStatus">Tap each candle flame to blow it out!</p>
+      </div>
+      <div class="cake-wrap">
+        <div class="candles" id="candles">
+          <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+          <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+          <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+        </div>
+        <div class="cake-body">
+          <div class="cake-face">^•ﻌ•^</div>
+        </div>
+        <button class="btn-secondary" onclick="relightCandles()">Relight Candles</button>
+      </div>
+    </section>
+
+    <!-- Scratch-off Coupons -->
+    <section class="card">
+      <div class="section-header">
+        <h2>Birthday Sibling Coupons</h2>
+        <p>Tap each card to reveal your gift vouchers!</p>
+      </div>
+      <div class="coupon-grid">
+        <div class="coupon" onclick="revealCoupon(this, '1 Free Boba or Favorite Drink Run')">Tap to Reveal Coupon #1</div>
+        <div class="coupon" onclick="revealCoupon(this, 'Your Choice of Dinner or Snacks')">Tap to Reveal Coupon #2</div>
+        <div class="coupon" onclick="revealCoupon(this, '1 Free Chore Pass (No Questions Asked)')">Tap to Reveal Coupon #3</div>
+      </div>
+    </section>
+
+    <!-- Birthday Letter -->
+    <section class="card">
+      <div class="section-header">
+        <h2>A Note For You</h2>
+      </div>
+      <div class="letter-box" id="displayLetter"></div>
+    </section>
+
+    <footer>Made with sunshine &amp; cats for December 18</footer>
+  </div>
+
+  <!-- Customize Modal -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <h2 class="font-display" style="margin-bottom:8px;">Customize Birthday Page</h2>
+      <p style="font-size:0.85rem; color:var(--ink-muted); margin-bottom:10px;">Changes save in your browser automatically.</p>
+      <label for="inputName">Sister's Name / Nickname</label>
+      <input id="inputName" type="text" />
+
+      <label for="inputNote1">Photo 1 Back Note</label>
+      <input id="inputNote1" type="text" />
+      <label for="inputNote2">Photo 2 Back Note</label>
+      <input id="inputNote2" type="text" />
+      <label for="inputNote3">Photo 3 Back Note</label>
+      <input id="inputNote3" type="text" />
+      <label for="inputNote4">Photo 4 Back Note</label>
+      <input id="inputNote4" type="text" />
+      <label for="inputNote5">Photo 5 Back Note</label>
+      <input id="inputNote5" type="text" />
+
+      <label for="inputLetter">Birthday Letter</label>
+      <textarea id="inputLetter" rows="5"></textarea>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn-primary" onclick="saveEditor()">Save Changes</button>
+        <button class="btn-secondary" onclick="closeEditor()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default Data (persisted in localStorage)
+    const defaults = {
+      name: "Little Sis",
+      photos: [
+        { file: "photo1.jpg", caption: "Memory #1 • Golden Energy", note: "Always bringing the brightest yellow energy into the room!" },
+        { file: "photo2.jpg", caption: "Memory #2 • Cat Lover Era", note: "Certified cat enthusiast since day one." },
+        { file: "photo3.jpg", caption: "Memory #3 • Main Character", note: "Every time 'U Love Me' comes on, this is the exact vibe." },
+        { file: "photo4.jpg", caption: "Memory #4 • Best Laughs", note: "Thanks for always making random days ten times funnier." },
+        { file: "photo5.jpg", caption: "Memory #5 • Dec 18 Star", note: "So proud of you—have the happiest birthday ever!" }
+      ],
+      letter: "Happy Birthday!\n\nHope your December 18 is packed with good food, loud music, cute cats, and zero stress. I put together this little corner of the internet just for you—enjoy the photos, the song, and beating the high score in the shooter game!\n\nLove,\nYour Brother"
+    };
+
+    let state = JSON.parse(localStorage.getItem("sisBirthdayState")) || defaults;
+
+    function saveState() {
+      localStorage.setItem("sisBirthdayState", JSON.stringify(state));
+    }
+
+    // Fallback SVG if photo file is missing
+    function makePlaceholder(num) {
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+        `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='240' viewBox='0 0 300 240'>
+          <rect width='300' height='240' fill='#FFE66D'/>
+          <text x='150' y='110' text-anchor='middle' font-size='44' font-family='sans-serif'>=^..^=</text>
+          <text x='150' y='152' text-anchor='middle' font-size='18' font-weight='bold' fill='#2D2A26' font-family='sans-serif'>Add photo${num}.jpg</text>
+        </svg>`
+      )}`;
+    }
+
+    function renderPage() {
+      document.getElementById("displayName").textContent = state.name;
+      document.getElementById("displayLetter").textContent = state.letter;
+
+      const grid = document.getElementById("polaroidGrid");
+      grid.innerHTML = "";
+      state.photos.forEach((p, idx) => {
+        const scene = document.createElement("div");
+        scene.className = "polaroid-scene";
+        scene.innerHTML = `
+          <div class="polaroid-card" onclick="this.classList.toggle('flipped')">
+            <div class="polaroid-face polaroid-front">
+              <img src="${p.file}" alt="${p.caption}" onerror="this.onerror=null;this.src='${makePlaceholder(idx + 1)}'" />
+              <div class="polaroid-caption">${p.caption}</div>
+            </div>
+            <div class="polaroid-face polaroid-back">
+              <div class="cat-stamp">=^..^=</div>
+              <p>${p.note}</p>
+              <div class="polaroid-hint">Tap to flip back</div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(scene);
+      });
+    }
+
+    // Music Player
+    const audio = document.getElementById("bgAudio");
+    const vinyl = document.getElementById("vinylDisc");
+    const playBtn = document.getElementById("playBtn");
+    const trackStatus = document.getElementById("trackStatus");
+
+    function toggleMusic() {
+      if (audio.paused) {
+        audio.play().then(() => {
+          vinyl.classList.add("spinning");
+          playBtn.textContent = "Pause Track";
+          trackStatus.textContent = "Now Playing • U Love Me — KATSEYE";
+        }).catch(() => {
+          trackStatus.textContent = "Add song.mp3 or use 'Choose MP3' to play audio.";
+        });
+      } else {
+        audio.pause();
+        vinyl.classList.remove("spinning");
+        playBtn.textContent = "Play Track";
+        trackStatus.textContent = "Paused • Tap Play to continue";
+      }
+    }
+
+    document.getElementById("audioUpload").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      audio.src = URL.createObjectURL(file);
+      audio.play().then(() => {
+        vinyl.classList.add("spinning");
+        playBtn.textContent = "Pause Track";
+        trackStatus.textContent = "Playing • " + file.name;
+      }).catch(() => {});
+    });
+
+    // Shooting Mini-Game
+    const arena = document.getElementById("arena");
+    const scoreVal = document.getElementById("scoreVal");
+    const timeVal = document.getElementById("timeVal");
+    const startBtn = document.getElementById("startGameBtn");
+    const secretBox = document.getElementById("secretBox");
+
+    let score = 0;
+    let timeLeft = 25;
+    let gameTimer = null;
+    let spawnTimer = null;
+    let isPlaying = false;
+    const targetIcons = [
+      { icon: "★", pts: 20 },
+      { icon: "●", pts: 15 },
+      { icon: "♥", pts: 15 },
+      { icon: "♪", pts: 10 }
+    ];
+
+    function spawnTarget() {
+      if (!isPlaying) return;
+      const t = document.createElement("div");
+      t.className = "target";
+      const pick = targetIcons[Math.floor(Math.random() * targetIcons.length)];
+      t.textContent = pick.icon;
+
+      const maxX = Math.max(10, arena.clientWidth - 60);
+      const maxY = Math.max(10, arena.clientHeight - 60);
+      t.style.left = Math.random() * maxX + "px";
+      t.style.top = Math.random() * maxY + "px";
+
+      const hit = (e) => {
+        e.preventDefault();
+        if (!isPlaying) return;
+        score += pick.pts;
+        scoreVal.textContent = score;
+        t.remove();
+        if (score >= 120) secretBox.classList.add("show");
+      };
+
+      t.addEventListener("pointerdown", hit);
+      arena.appendChild(t);
+
+      setTimeout(() => { if (t.parentNode) t.remove(); }, 1350);
+    }
+
+    function startGame() {
+      clearInterval(gameTimer);
+      clearInterval(spawnTimer);
+      arena.innerHTML = "";
+      score = 0;
+      timeLeft = 25;
+      isPlaying = true;
+      scoreVal.textContent = score;
+      timeVal.textContent = timeLeft;
+      startBtn.textContent = "Playing...";
+
+      spawnTarget();
+      spawnTimer = setInterval(spawnTarget, 650);
+      gameTimer = setInterval(() => {
+        timeLeft--;
+        timeVal.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          isPlaying = false;
+          clearInterval(gameTimer);
+          clearInterval(spawnTimer);
+          arena.innerHTML = "";
+          startBtn.textContent = "Play Again";
+        }
+      }, 1000);
+    }
+
+    // Cake Candles
+    function blowCandle(el) {
+      el.classList.add("out");
+      const remaining = document.querySelectorAll(".candle:not(.out)").length;
+      if (remaining === 0) {
+        document.getElementById("cakeStatus").textContent = "All candles blown out! Happy Birthday!";
+      }
+    }
+
+    function relightCandles() {
+      document.querySelectorAll(".candle").forEach(c => c.classList.remove("out"));
+      document.getElementById("cakeStatus").textContent = "Tap each candle flame to blow it out!";
+    }
+
+    // Scratch-off Coupons
+    function revealCoupon(el, text) {
+      el.classList.add("revealed");
+      el.textContent = text;
+    }
+
+    // Editor Modal
+    function openEditor() {
+      document.getElementById("inputName").value = state.name;
+      for (let i = 0; i < 5; i++) {
+        document.getElementById("inputNote" + (i + 1)).value = state.photos[i].note;
+      }
+      document.getElementById("inputLetter").value = state.letter;
+      document.getElementById("editorModal").classList.add("open");
+    }
+
+    function closeEditor() {
+      document.getElementById("editorModal").classList.remove("open");
+    }
+
+    function saveEditor() {
+      state.name = document.getElementById("inputName").value.trim() || "Little Sis";
+      for (let i = 0; i < 5; i++) {
+        state.photos[i].note = document.getElementById("inputNote" + (i + 1)).value.trim() || defaults.photos[i].note;
+      }
+      state.letter = document.getElementById("inputLetter").value.trim() || defaults.letter;
+      saveState();
+      renderPage();
+      closeEditor();
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
