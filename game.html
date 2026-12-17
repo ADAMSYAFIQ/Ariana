@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Shooting Mini-Game • Dec 18</title>
+  <title>Yellow Cat Target Blaster • Dec 18</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -15,8 +15,11 @@
       --yellow-mid: #FFD166;
       --yellow-deep: #F59E0B;
       --ink: #2D2A26;
+      --ink-muted: #6B655D;
       --border: #F3E4A6;
       --shadow: 0 10px 28px rgba(245, 158, 11, 0.14);
+      --danger: #EF4444;
+      --bonus: #10B981;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -31,7 +34,7 @@
     }
 
     h1, h2, .font-display { font-family: 'Fredoka', sans-serif; }
-    .container { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+    .container { max-width: 920px; margin: 0 auto; padding: 20px 16px; }
 
     .card {
       background: var(--surface);
@@ -47,14 +50,14 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .btn {
       font-family: 'Fredoka', sans-serif;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 600;
-      padding: 10px 18px;
+      padding: 9px 16px;
       border-radius: 999px;
       text-decoration: none;
       border: none;
@@ -62,32 +65,60 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: transform 0.12s ease;
     }
 
+    .btn:active { transform: scale(0.95); }
     .btn-primary { background: var(--ink); color: var(--yellow-soft); }
     .btn-secondary { background: var(--surface); color: var(--ink); border: 2px solid var(--yellow-deep); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .legend span {
+      background: #FFFBEB;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
 
     .hud {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
     }
+
+    .hud-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     .pill {
       background: #FFFBEB;
       border: 2px solid var(--yellow-mid);
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
+    }
+
+    .pill.combo {
+      background: var(--ink);
+      color: var(--yellow-soft);
+      border-color: var(--ink);
     }
 
     #arena {
       position: relative;
       width: 100%;
-      height: 360px;
+      height: 390px;
       background: linear-gradient(180deg, #FFF9DB 0%, #FFE66D 100%);
       border: 3px solid var(--yellow-deep);
       border-radius: 18px;
@@ -97,26 +128,92 @@
       cursor: crosshair;
     }
 
+    #arena.shake {
+      animation: shake 0.25s linear;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .arena-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      background: rgba(255, 253, 240, 0.72);
+      z-index: 10;
+    }
+
+    .arena-overlay.hidden { display: none; }
+    .arena-overlay h2 { font-size: 1.8rem; margin-bottom: 6px; }
+    .arena-overlay p { font-weight: 700; color: var(--ink-muted); margin-bottom: 14px; }
+
     .target {
       position: absolute;
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
       border-radius: 50%;
       background: #FFFFFF;
       border: 3px solid var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       font-weight: 700;
-      box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.14);
       cursor: pointer;
+      transition: transform 0.08s ease;
+      z-index: 2;
+    }
+
+    .target:active { transform: scale(0.82); }
+    .target.star { background: #FFF7AE; border-color: var(--yellow-deep); }
+    .target.time { background: #D1FAE5; border-color: var(--bonus); }
+    .target.bomb { background: #FEE2E2; border-color: var(--danger); }
+
+    .float-text {
+      position: absolute;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      pointer-events: none;
+      z-index: 5;
+      animation: floatUp 0.65s ease-out forwards;
+      text-shadow: 0 2px 0 #FFFFFF;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-38px) scale(1.15); }
+    }
+
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 4;
+      animation: pop 0.45s ease-out forwards;
+    }
+
+    @keyframes pop {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
     }
 
     .reward {
       display: none;
-      margin-top: 16px;
-      padding: 16px;
+      margin-top: 14px;
+      padding: 14px 16px;
       background: #FFFBEB;
       border: 2px dashed var(--yellow-deep);
       border-radius: 14px;
@@ -133,105 +230,302 @@
       <div class="top-bar">
         <div>
           <h1>Yellow Cat Target Blaster</h1>
-          <p style="font-weight:600; color:#6B655D;">Tap or click the targets! Reach 150 points in 25s to unlock the bonus note.</p>
+          <p style="font-weight:600; color:#6B655D;">Build combos, grab clocks, and dodge the bombs!</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="soundBtn" onclick="toggleSound()">SFX: ON</button>
           <a class="btn btn-secondary" href="index.html">Home</a>
           <a class="btn btn-secondary" href="memories.html">5 Photos</a>
+          <a class="btn btn-secondary" href="voice.html">Voice</a>
         </div>
+      </div>
+
+      <div class="legend">
+        <span>★ Star: +25</span>
+        <span>♥ Heart: +20</span>
+        <span>● Yarn: +15</span>
+        <span>⏱ Clock: +3s</span>
+        <span style="color:#DC2626;">💣 Bomb: -25</span>
       </div>
 
       <div class="hud">
-        <div class="pill">Score: <span id="scoreVal">0</span></div>
-        <div class="pill">Best: <span id="bestVal">0</span></div>
-        <div class="pill">Time: <span id="timeVal">25</span>s</div>
+        <div class="hud-group">
+          <div class="pill">Score: <span id="scoreVal">0</span></div>
+          <div class="pill combo" id="comboPill">Combo x1</div>
+          <div class="pill">Best: <span id="bestVal">0</span></div>
+          <div class="pill">Time: <span id="timeVal">30</span>s</div>
+        </div>
         <button class="btn btn-primary" id="startBtn" onclick="startGame()">Start Game</button>
       </div>
 
-      <div id="arena"></div>
+      <div id="arena">
+        <div class="arena-overlay" id="overlay">
+          <h2 id="overlayTitle">Ready to Blast?</h2>
+          <p id="overlaySub">Hit targets fast to stack your combo multiplier up to x4!</p>
+          <button class="btn btn-primary" onclick="startGame()">Play Now</button>
+        </div>
+      </div>
 
-      <div class="reward" id="rewardBox">
-        150+ Points Unlocked! You earn an extra birthday treat on December 18!
+      <div class="reward" id="rewardBronze">
+        150+ Points Unlocked! You earn an extra birthday snack on December 18!
+      </div>
+      <div class="reward" id="rewardGold" style="background:linear-gradient(135deg,#FFF9C4,#FFE66D); border-style:solid;">
+        300+ Points! Golden Cat Champion unlocked—total bragging rights!
       </div>
     </div>
   </div>
 
   <script>
     const arena = document.getElementById("arena");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlaySub = document.getElementById("overlaySub");
     const scoreVal = document.getElementById("scoreVal");
+    const comboPill = document.getElementById("comboPill");
     const bestVal = document.getElementById("bestVal");
     const timeVal = document.getElementById("timeVal");
     const startBtn = document.getElementById("startBtn");
-    const rewardBox = document.getElementById("rewardBox");
+    const soundBtn = document.getElementById("soundBtn");
+    const rewardBronze = document.getElementById("rewardBronze");
+    const rewardGold = document.getElementById("rewardGold");
 
     let bestScore = Number(localStorage.getItem("sisGameBest") || 0);
     bestVal.textContent = bestScore;
 
-    let score = 0;
-    let timeLeft = 25;
-    let gameInterval = null;
-    let spawnInterval = null;
-    let running = false;
+    let soundOn = true;
+    let audioCtx = null;
 
-    const targets = [
-      { sym: "★", pts: 25 },
-      { sym: "●", pts: 15 },
-      { sym: "♥", pts: 20 },
-      { sym: "♪", pts: 15 }
+    function toggleSound() {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "SFX: ON" : "SFX: OFF";
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine") {
+      if (!soundOn) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    let score = 0;
+    let timeLeft = 30;
+    let combo = 0;
+    let comboTimer = null;
+    let gameLoop = null;
+    let spawnLoop = null;
+    let moveLoop = null;
+    let running = false;
+    let activeTargets = [];
+
+    const pool = [
+      { sym: "●", pts: 15, cls: "", weight: 35, speed: 1.0, life: 1600, color: "#F59E0B" },
+      { sym: "♥", pts: 20, cls: "", weight: 25, speed: 1.3, life: 1450, color: "#FB7185" },
+      { sym: "★", pts: 25, cls: "star", weight: 18, speed: 1.9, life: 1200, color: "#EAB308" },
+      { sym: "⏱", pts: 0, cls: "time", weight: 10, speed: 1.2, life: 1400, color: "#10B981", isTime: true },
+      { sym: "💣", pts: -25, cls: "bomb", weight: 12, speed: 1.1, life: 1500, color: "#EF4444", isBomb: true }
     ];
+
+    function pickTarget() {
+      const total = pool.reduce((s, p) => s + p.weight, 0);
+      let r = Math.random() * total;
+      for (const item of pool) {
+        if (r < item.weight) return item;
+        r -= item.weight;
+      }
+      return pool[0];
+    }
+
+    function getMultiplier() {
+      if (combo >= 8) return 4;
+      if (combo >= 5) return 3;
+      if (combo >= 3) return 2;
+      return 1;
+    }
+
+    function updateComboUI() {
+      const mult = getMultiplier();
+      comboPill.textContent = mult > 1 ? `Combo x${mult} (${combo})` : `Combo x1`;
+    }
+
+    function spawnFloat(x, y, text, color) {
+      const ft = document.createElement("div");
+      ft.className = "float-text";
+      ft.style.left = x + "px";
+      ft.style.top = y + "px";
+      ft.style.color = color;
+      ft.textContent = text;
+      arena.appendChild(ft);
+      setTimeout(() => ft.remove(), 650);
+    }
+
+    function spawnParticles(x, y, color) {
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+        p.style.background = color;
+        const angle = (Math.PI * 2 * i) / 6;
+        const dist = 24 + Math.random() * 18;
+        p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        p.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+        arena.appendChild(p);
+        setTimeout(() => p.remove(), 450);
+      }
+    }
 
     function spawnOne() {
       if (!running) return;
-      const item = targets[Math.floor(Math.random() * targets.length)];
+      const item = pickTarget();
       const el = document.createElement("div");
-      el.className = "target";
+      el.className = "target " + item.cls;
       el.textContent = item.sym;
 
-      const maxX = Math.max(10, arena.clientWidth - 62);
-      const maxY = Math.max(10, arena.clientHeight - 62);
-      el.style.left = Math.random() * maxX + "px";
-      el.style.top = Math.random() * maxY + "px";
+      const maxX = Math.max(10, arena.clientWidth - 64);
+      const maxY = Math.max(10, arena.clientHeight - 64);
+      const obj = {
+        el,
+        item,
+        x: Math.random() * maxX,
+        y: Math.random() * maxY,
+        vx: (Math.random() < 0.5 ? -1 : 1) * item.speed,
+        vy: (Math.random() < 0.5 ? -1 : 1) * item.speed
+      };
+
+      el.style.left = obj.x + "px";
+      el.style.top = obj.y + "px";
 
       el.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        e.stopPropagation();
         if (!running) return;
-        score += item.pts;
+
+        const cx = obj.x + 24;
+        const cy = obj.y + 10;
+
+        if (item.isBomb) {
+          score = Math.max(0, score + item.pts);
+          combo = 0;
+          updateComboUI();
+          spawnFloat(cx, cy, "-25", "#DC2626");
+          spawnParticles(cx, cy, "#EF4444");
+          arena.classList.remove("shake");
+          void arena.offsetWidth;
+          arena.classList.add("shake");
+          playTone(150, 0.18, "sawtooth");
+        } else if (item.isTime) {
+          timeLeft += 3;
+          timeVal.textContent = timeLeft;
+          spawnFloat(cx, cy, "+3s!", "#10B981");
+          spawnParticles(cx, cy, "#10B981");
+          playTone(680, 0.12, "triangle");
+        } else {
+          combo++;
+          clearTimeout(comboTimer);
+          comboTimer = setTimeout(() => { combo = 0; updateComboUI(); }, 2200);
+          const mult = getMultiplier();
+          const gained = item.pts * mult;
+          score += gained;
+          updateComboUI();
+          spawnFloat(cx, cy, mult > 1 ? `+${gained} (x${mult})` : `+${gained}`, "#2D2A26");
+          spawnParticles(cx, cy, item.color);
+          playTone(420 + Math.min(combo, 8) * 45, 0.08, "sine");
+        }
+
         scoreVal.textContent = score;
         if (score > bestScore) {
           bestScore = score;
           bestVal.textContent = bestScore;
           localStorage.setItem("sisGameBest", bestScore);
         }
-        if (score >= 150) rewardBox.classList.add("show");
-        el.remove();
+        if (score >= 150) rewardBronze.classList.add("show");
+        if (score >= 300) rewardGold.classList.add("show");
+
+        removeTarget(obj);
       });
 
       arena.appendChild(el);
-      setTimeout(() => { if (el.parentNode) el.remove(); }, 1300);
+      activeTargets.push(obj);
+
+      setTimeout(() => {
+        if (activeTargets.includes(obj)) removeTarget(obj);
+      }, item.life);
     }
 
+    function removeTarget(obj) {
+      if (obj.el.parentNode) obj.el.remove();
+      activeTargets = activeTargets.filter(t => t !== obj);
+    }
+
+    function moveTargets() {
+      const maxX = Math.max(10, arena.clientWidth - 58);
+      const maxY = Math.max(10, arena.clientHeight - 58);
+      for (const t of activeTargets) {
+        t.x += t.vx;
+        t.y += t.vy;
+        if (t.x <= 0 || t.x >= maxX) t.vx *= -1;
+        if (t.y <= 0 || t.y >= maxY) t.vy *= -1;
+        t.el.style.left = t.x + "px";
+        t.el.style.top = t.y + "px";
+      }
+    }
+
+    // Reset combo if tapping empty space
+    arena.addEventListener("pointerdown", () => {
+      if (!running) return;
+      combo = 0;
+      updateComboUI();
+    });
+
     function startGame() {
-      clearInterval(gameInterval);
-      clearInterval(spawnInterval);
-      arena.innerHTML = "";
+      clearInterval(gameLoop);
+      clearInterval(spawnLoop);
+      clearInterval(moveLoop);
+      clearTimeout(comboTimer);
+
+      activeTargets.forEach(t => t.el.remove());
+      activeTargets = [];
+
       score = 0;
-      timeLeft = 25;
+      timeLeft = 30;
+      combo = 0;
       running = true;
+
       scoreVal.textContent = score;
       timeVal.textContent = timeLeft;
+      updateComboUI();
+      overlay.classList.add("hidden");
       startBtn.textContent = "Playing...";
 
       spawnOne();
-      spawnInterval = setInterval(spawnOne, 600);
-      gameInterval = setInterval(() => {
+      spawnLoop = setInterval(spawnOne, 580);
+      moveLoop = setInterval(moveTargets, 16);
+      gameLoop = setInterval(() => {
         timeLeft--;
         timeVal.textContent = timeLeft;
         if (timeLeft <= 0) {
           running = false;
-          clearInterval(gameInterval);
-          clearInterval(spawnInterval);
-          arena.innerHTML = "";
+          clearInterval(gameLoop);
+          clearInterval(spawnLoop);
+          clearInterval(moveLoop);
+          activeTargets.forEach(t => t.el.remove());
+          activeTargets = [];
           startBtn.textContent = "Play Again";
+          overlayTitle.textContent = `Time's Up! Score: ${score}`;
+          overlaySub.textContent = score >= 300
+            ? "Golden Cat Champion! Unstoppable!"
+            : score >= 150
+              ? "Nice aim! You unlocked the bonus snack!"
+              : "Tap Play Now to beat your high score!";
+          overlay.classList.remove("hidden");
         }
       }, 1000);
     }
