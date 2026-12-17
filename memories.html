@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 Polaroid Memories • Dec 18</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFDF0;
+      --surface: #FFFFFF;
+      --yellow-soft: #FFE66D;
+      --yellow-mid: #FFD166;
+      --yellow-deep: #F59E0B;
+      --ink: #2D2A26;
+      --ink-muted: #6B655D;
+      --border: #F3E4A6;
+      --shadow: 0 10px 28px rgba(245, 158, 11, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--yellow-soft) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      padding-bottom: 60px;
+    }
+
+    h1, h2, .font-display { font-family: 'Fredoka', sans-serif; }
+    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
+
+    .top-banner {
+      text-align: center;
+      padding: 28px 20px;
+      background: linear-gradient(135deg, #FFF9C4 0%, #FFE66D 100%);
+      border-radius: 26px;
+      border: 3px solid #FFFFFF;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .top-banner h1 { font-size: clamp(1.8rem, 4.5vw, 2.5rem); margin-bottom: 6px; }
+    .top-banner p { color: #4E4840; font-weight: 600; margin-bottom: 16px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+    .btn {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--ink); color: var(--yellow-soft); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border: 2px solid var(--yellow-deep); }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .polaroid-scene { perspective: 900px; height: 300px; cursor: pointer; }
+
+    .polaroid-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .polaroid-card.flipped { transform: rotateY(180deg); }
+
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .polaroid-front img {
+      width: 100%;
+      height: 215px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #FFF3B0;
+    }
+
+    .polaroid-caption {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .polaroid-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #FFF9C4, #FFE66D);
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .cat-stamp { font-size: 1.8rem; font-weight: 700; margin-bottom: 10px; }
+    .polaroid-back p { font-weight: 700; font-size: 1rem; }
+    .polaroid-hint { font-size: 0.8rem; color: var(--ink-muted); margin-top: 12px; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 42, 38, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #FFFFFF;
+      border-radius: 22px;
+      padding: 24px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 3px solid var(--yellow-mid);
+    }
+
+    .modal label { display: block; font-family: 'Fredoka', sans-serif; font-size: 0.9rem; margin: 10px 0 4px; }
+    .modal input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top-banner">
+      <h1>5 Purr-fect Moments</h1>
+      <p>Tap any Polaroid card to flip it over and read the note behind it!</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="index.html">Back to Home</a>
+        <a class="btn btn-secondary" href="game.html">Cat Starfighter Game</a>
+        <a class="btn btn-secondary" href="voice.html">Voice Message</a>
+        <button class="btn btn-secondary" onclick="openNoteEditor()">Edit Photo Notes</button>
+      </div>
+    </header>
+
+    <div class="polaroid-grid" id="polaroidGrid"></div>
+  </div>
+
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal">
+      <h2 class="font-display" style="margin-bottom:8px;">Edit Photo Notes</h2>
+      <label for="n1">Photo 1 Note</label><input id="n1" type="text" />
+      <label for="n2">Photo 2 Note</label><input id="n2" type="text" />
+      <label for="n3">Photo 3 Note</label><input id="n3" type="text" />
+      <label for="n4">Photo 4 Note</label><input id="n4" type="text" />
+      <label for="n5">Photo 5 Note</label><input id="n5" type="text" />
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="saveNotes()">Save Notes</button>
+        <button class="btn btn-secondary" onclick="closeNoteEditor()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const defaultPhotos = [
+      { file: "photo1.jpg", caption: "Photo 1 • Golden Energy", note: "Always bringing bright yellow energy wherever you go!" },
+      { file: "photo2.jpg", caption: "Photo 2 • Cat Lover", note: "Official cat fan club president." },
+      { file: "photo3.jpg", caption: "Photo 3 • U Love Me Era", note: "Main character energy whenever KATSEYE plays." },
+      { file: "photo4.jpg", caption: "Photo 4 • Best Moments", note: "So many fun memories packed into every year." },
+      { file: "photo5.jpg", caption: "Photo 5 • Dec 18 Star", note: "Happy Birthday—have the best day ever!" }
+    ];
+
+    let photos = JSON.parse(localStorage.getItem("sisPolaroids")) || defaultPhotos;
+
+    function placeholder(num) {
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+        `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'>
+          <rect width='320' height='240' fill='#FFE66D'/>
+          <text x='160' y='112' text-anchor='middle' font-size='44' font-family='sans-serif'>=^..^=</text>
+          <text x='160' y='155' text-anchor='middle' font-size='18' font-weight='bold' fill='#2D2A26' font-family='sans-serif'>Add photo${num}.jpg</text>
+        </svg>`
+      )}`;
+    }
+
+    function renderPolaroids() {
+      const grid = document.getElementById("polaroidGrid");
+      grid.innerHTML = "";
+      photos.forEach((p, i) => {
+        const scene = document.createElement("div");
+        scene.className = "polaroid-scene";
+        scene.innerHTML = `
+          <div class="polaroid-card" onclick="this.classList.toggle('flipped')">
+            <div class="polaroid-face polaroid-front">
+              <img src="${p.file}" alt="${p.caption}" onerror="this.onerror=null;this.src='${placeholder(i + 1)}'" />
+              <div class="polaroid-caption">${p.caption}</div>
+            </div>
+            <div class="polaroid-face polaroid-back">
+              <div class="cat-stamp">^•ﻌ•^</div>
+              <p>${p.note}</p>
+              <div class="polaroid-hint">Tap to flip back</div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(scene);
+      });
+    }
+
+    function openNoteEditor() {
+      for (let i = 0; i < 5; i++) {
+        document.getElementById("n" + (i + 1)).value = photos[i].note;
+      }
+      document.getElementById("noteModal").classList.add("open");
+    }
+
+    function closeNoteEditor() {
+      document.getElementById("noteModal").classList.remove("open");
+    }
+
+    function saveNotes() {
+      for (let i = 0; i < 5; i++) {
+        photos[i].note = document.getElementById("n" + (i + 1)).value.trim() || defaultPhotos[i].note;
+      }
+      localStorage.setItem("sisPolaroids", JSON.stringify(photos));
+      renderPolaroids();
+      closeNoteEditor();
+    }
+
+    renderPolaroids();
+  </script>
+</body>
+</html>

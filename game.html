@@ -307,7 +307,6 @@
     bindHold(document.getElementById("leftBtn"), "left");
     bindHold(document.getElementById("rightBtn"), "right");
 
-    // Touch / mouse drag directly on canvas
     let dragging = false;
     function moveToPointer(e) {
       const rect = canvas.getBoundingClientRect();
@@ -404,7 +403,6 @@
       ctx.save();
       ctx.translate(p.x, p.y);
 
-      // Engine glow
       ctx.fillStyle = "#FB923C";
       ctx.beginPath();
       ctx.moveTo(-7, 14);
@@ -413,7 +411,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Ship hull
       ctx.fillStyle = "#FFE66D";
       ctx.strokeStyle = "#FFFFFF";
       ctx.lineWidth = 2;
@@ -429,14 +426,12 @@
       ctx.fill();
       ctx.stroke();
 
-      // Cat ears on cockpit
       ctx.fillStyle = "#F59E0B";
       ctx.beginPath();
       ctx.moveTo(-10, -4); ctx.lineTo(-14, -15); ctx.lineTo(-3, -9); ctx.closePath(); ctx.fill();
       ctx.beginPath();
       ctx.moveTo(10, -4); ctx.lineTo(14, -15); ctx.lineTo(3, -9); ctx.closePath(); ctx.fill();
 
-      // Cockpit visor
       ctx.fillStyle = "#2D2A26";
       ctx.beginPath();
       ctx.arc(0, 1, 6, 0, Math.PI * 2);
@@ -454,17 +449,14 @@
       ctx.translate(a.x, a.y);
       ctx.fillStyle = colors[a.row % colors.length];
 
-      // Body
       ctx.beginPath();
       ctx.roundRect(-14, -10, 28, 18, 6);
       ctx.fill();
 
-      // Eyes
       ctx.fillStyle = "#1D1B18";
       ctx.fillRect(-8, -4, 5, 5);
       ctx.fillRect(3, -4, 5, 5);
 
-      // Little feet bounce
       const off = Math.floor(tick / 20) % 2 === 0 ? 2 : -2;
       ctx.fillStyle = colors[a.row % colors.length];
       ctx.fillRect(-12, 8, 6, 4 + off * 0.5);
@@ -477,11 +469,9 @@
 
     function loop() {
       tick++;
-      // Background
       ctx.fillStyle = "#1D1B18";
       ctx.fillRect(0, 0, W, H);
 
-      // Stars
       ctx.fillStyle = "#FFF3B0";
       for (const s of stars) {
         s.y += s.s;
@@ -494,13 +484,11 @@
       ctx.globalAlpha = 1;
 
       if (state.running) {
-        // Move player
         if (keys.left) state.player.x -= state.player.speed;
         if (keys.right) state.player.x += state.player.speed;
         state.player.x = Math.max(24, Math.min(W - 24, state.player.x));
         if (state.invuln > 0) state.invuln--;
 
-        // Auto-fire lasers
         state.fireCooldown--;
         if (state.fireCooldown <= 0) {
           state.bullets.push({ x: state.player.x, y: state.player.y - 20, vy: -8.5 });
@@ -508,13 +496,11 @@
           beep(640, 0.04, "sine", 0.02);
         }
 
-        // Update player bullets
         state.bullets = state.bullets.filter((b) => {
           b.y += b.vy;
           return b.y > -12;
         });
 
-        // Move aliens
         let hitEdge = false;
         for (const a of state.aliens) {
           a.x += state.alienDir * state.alienSpeed;
@@ -531,7 +517,6 @@
           }
         }
 
-        // Alien shooting
         state.enemyFireTimer--;
         if (state.enemyFireTimer <= 0 && state.aliens.length > 0) {
           const shooter = state.aliens[Math.floor(Math.random() * state.aliens.length)];
@@ -539,7 +524,6 @@
           state.enemyFireTimer = Math.max(20, 62 - state.wave * 5);
         }
 
-        // Bonus UFO
         if (!state.ufo && Math.random() < 0.002) {
           state.ufo = { x: -30, y: 36, vx: 2.3 };
         }
@@ -548,7 +532,6 @@
           if (state.ufo.x > W + 40) state.ufo = null;
         }
 
-        // Bullet vs Alien collisions
         for (let bi = state.bullets.length - 1; bi >= 0; bi--) {
           const b = state.bullets[bi];
           let hit = false;
@@ -580,7 +563,6 @@
           if (hit) state.bullets.splice(bi, 1);
         }
 
-        // Enemy bullets vs player
         state.enemyBullets = state.enemyBullets.filter((eb) => {
           eb.y += eb.vy;
           if (state.invuln === 0 && Math.abs(eb.x - state.player.x) < 18 && Math.abs(eb.y - state.player.y) < 14) {
@@ -595,7 +577,6 @@
           return eb.y < H + 12;
         });
 
-        // Next wave
         if (state.aliens.length === 0 && state.running) {
           state.wave++;
           updateHUD();
@@ -604,7 +585,6 @@
         }
       }
 
-      // Draw UFO
       if (state.ufo) {
         ctx.save();
         ctx.translate(state.ufo.x, state.ufo.y);
@@ -619,16 +599,13 @@
         ctx.restore();
       }
 
-      // Draw aliens
       for (const a of state.aliens) drawAlien(a, tick);
 
-      // Draw player bullets
       ctx.fillStyle = "#FFE66D";
       for (const b of state.bullets) {
         ctx.fillRect(b.x - 2.5, b.y - 8, 5, 14);
       }
 
-      // Draw enemy bullets
       ctx.fillStyle = "#FB7185";
       for (const eb of state.enemyBullets) {
         ctx.beginPath();
@@ -636,10 +613,8 @@
         ctx.fill();
       }
 
-      // Draw player
       drawCatShip(state.player);
 
-      // Draw particles
       state.particles = state.particles.filter((p) => {
         p.x += p.vx;
         p.y += p.vy;
